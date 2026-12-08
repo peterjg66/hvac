@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peter's Engineering Toolkit</title>
+    <style>
+        /* 기본 여백 초기화 및 부드러운 글꼴 설정 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body, html {
+            height: 100%;
+            font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #000;
+            overflow: hidden;
+        }
+
+        /* [기본 설정] 스마트폰 세로 화면: 위/아래 5등분 세로 배치 */
+        .container {
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: repeat(5, 1fr);
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* 공통 카드(버튼) 디자인 */
+        .card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s ease;
+            padding: 16px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* 1. 좌측 상단 HVAC 구역: 블루 계열 */
+        .hvac {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+        }
+
+        /* 2. 우측 상단 ELEC 구역: 그린 계열 */
+        .elec {
+            background: linear-gradient(135deg, #0f9d58, #004d40);
+        }
+
+        /* 3. 좌측 중단 CLOCK 구역: 다크 퍼플 & 인디고 계열 */
+        .clock {
+            background: linear-gradient(135deg, #311b92, #1a237e);
+        }
+
+        /* 4. 우측 중단 CAM 구역: 다크 크림슨 & 오렌지 레드 계열 */
+        .cam {
+            background: linear-gradient(135deg, #b71c1c, #e65100);
+        }
+
+        /* 5. 하단 LENGTH 구역: 딥 앰버 & 골드 계열 */
+        .length {
+            background: linear-gradient(135deg, #d97706, #92400e);
+        }
+
+        /* 마우스를 올렸을 때 밝아지고 살짝 확대되는 효과 */
+        .card:hover {
+            filter: brightness(1.2);
+            transform: scale(1.01);
+            z-index: 10;
+        }
+
+        .card h1 {
+            font-size: 2rem;
+            margin-bottom: 6px;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.4);
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            opacity: 0.85;
+            font-weight: bold;
+        }
+
+        /* [화면 반응형 설정] PC나 태블릿(768px 이상): 상단 2x2 + 하단 와이드 배치 */
+        @media (min-width: 768px) {
+            .container {
+                grid-template-columns: 1fr 1fr;      /* 좌/우 2열 */
+                grid-template-rows: 1fr 1fr 0.85fr;  /* 3행 (하단 변환기 영역 밸런스 조정) */
+            }
+            .length {
+                grid-column: 1 / span 2; /* 하단 가로 2칸 전체 사용 */
+            }
+            .card h1 {
+                font-size: 3rem;
+                margin-bottom: 10px;
+            }
+            .card p {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 1. 상단 좌측: HVAC 링크 영역 -->
+        <a href="hvac_toolkit(total).html" class="card hvac">
+            <h1>HVAC</h1>
+            <p>공조 계산 및 툴킷 통합본</p>
+        </a>
+
+        <!-- 2. 상단 우측: ELEC 링크 영역 -->
+        <a href="elec_ref.html" class="card elec">
+            <h1>ELEC</h1>
+            <p>전기 집계 및 레퍼런스 모듈</p>
+        </a>
+
+        <!-- 3. 중단 좌측: CLOCK 링크 영역 -->
+        <a href="clock.html" class="card clock">
+            <h1>CLOCK</h1>
+            <p>스마트 시계 & 워크 타이머</p>
+        </a>
+
+        <!-- 4. 중단 우측: CAM 링크 영역 -->
+        <a href="CAM.html" class="card cam">
+            <h1>CAM</h1>
+            <p>카메라 및 영상 모니터링 모듈</p>
+        </a>
+
+        <!-- 5. 하단 전체: LENGTH 링크 영역 -->
+        <a href="length_converter.html" class="card length">
+            <h1>LENGTH</h1>
+            <p>길이 단위 변환기 (mm · cm · m · in · ft)</p>
+        </a>
+    </div>
+
+</body>
+</html>
