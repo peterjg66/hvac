@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>길이 단위 변환기</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #0b1120;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: #1e293b;
+      border: 1.5px solid #334155;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+
+    .reset-btn {
+      background: #475569;
+      color: #f8fafc;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .reset-btn:hover {
+      background: #64748b;
+    }
+
+    /* 입력 영역 */
+    .input-section {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .input-section input {
+      flex: 2;
+      background: #0f172a;
+      border: 2px solid #334155;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-section input:focus {
+      border-color: #38bdf8;
+    }
+
+    .input-section select {
+      flex: 1;
+      background: #0f172a;
+      border: 2px solid #334155;
+      color: #38bdf8;
+      border-radius: 12px;
+      padding: 14px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .input-section select:focus {
+      border-color: #38bdf8;
+    }
+
+    /* 결과 그리드 */
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .result-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.1s;
+    }
+
+    .result-card:hover {
+      border-color: #38bdf8;
+    }
+
+    .result-card:active {
+      transform: scale(0.98);
+    }
+
+    .result-card.active-unit {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .unit-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .copy-hint {
+      font-size: 0.7rem;
+      color: #64748b;
+    }
+
+    .unit-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+      word-break: break-all;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #0f172a;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* 모바일 세로 화면 대응 */
+    @media (max-width: 600px) {
+      .input-section {
+        flex-direction: column;
+      }
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <div class="title">📏 길이 단위 변환기</div>
+      <button class="reset-btn" onclick="resetInput()">초기화</button>
+    </div>
+
+    <div class="input-section">
+      <input type="number" id="inputValue" value="1" step="any" placeholder="값 입력" oninput="convert()" />
+      <select id="fromUnit" onchange="convert()">
+        <option value="mm">밀리미터 (mm)</option>
+        <option value="cm">센티미터 (cm)</option>
+        <option value="m" selected>미터 (m)</option>
+        <option value="km">킬로미터 (km)</option>
+        <option value="in">인치 (in)</option>
+        <option value="ft">피트 (ft)</option>
+        <option value="yd">야드 (yd)</option>
+        <option value="mi">마일 (mi)</option>
+      </select>
+    </div>
+
+    <div class="result-grid" id="resultGrid"></div>
+  </div>
+
+  <div class="toast" id="toast">복사되었습니다!</div>
+
+  <script>
+    // 기준 단위: 미터(m)
+    const units = [
+      { id: 'mm', name: '밀리미터 (mm)', toMeter: 0.001 },
+      { id: 'cm', name: '센티미터 (cm)', toMeter: 0.01 },
+      { id: 'm',  name: '미터 (m)',      toMeter: 1 },
+      { id: 'km', name: '킬로미터 (km)', toMeter: 1000 },
+      { id: 'in', name: '인치 (in)',     toMeter: 0.0254 },
+      { id: 'ft', name: '피트 (ft)',     toMeter: 0.3048 },
+      { id: 'yd', name: '야드 (yd)',     toMeter: 0.9144 },
+      { id: 'mi', name: '마일 (mi)',     toMeter: 1609.344 }
+    ];
+
+    function formatNumber(num) {
+      if (num === 0) return '0';
+      // 부동소수점 오차 정리 (최대 소수점 6자리)
+      const rounded = Number(num.toPrecision(10));
+      if (Math.abs(rounded) >= 1e9 || (Math.abs(rounded) < 1e-6 && rounded !== 0)) {
+        return rounded.toExponential(4);
+      }
+      return rounded.toLocaleString('ko-KR', { maximumFractionDigits: 6 });
+    }
+
+    function convert() {
+      const val = parseFloat(document.getElementById('inputValue').value);
+      const fromId = document.getElementById('fromUnit').value;
+      const grid = document.getElementById('resultGrid');
+      grid.innerHTML = '';
+
+      const fromUnit = units.find(u => u.id === fromId);
+      const meters = isNaN(val) ? 0 : val * fromUnit.toMeter;
+
+      units.forEach(u => {
+        const converted = meters / u.toMeter;
+        const formatted = isNaN(val) ? '-' : formatNumber(converted);
+
+        const card = document.createElement('div');
+        card.className = 'result-card' + (u.id === fromId ? ' active-unit' : '');
+        card.onclick = () => copyValue(formatted, u.id);
+        card.innerHTML = `
+          <div class="unit-label">
+            <span>${u.name}</span>
+            <span class="copy-hint">클릭 복사</span>
+          </div>
+          <div class="unit-value">${formatted}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function copyValue(text, unitId) {
+      if (text === '-') return;
+      const cleanText = text.replace(/,/g, '');
+      navigator.clipboard.writeText(cleanText).then(() => {
+        const toast = document.getElementById('toast');
+        toast.textContent = `${cleanText} ${unitId} 복사됨`;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1500);
+      });
+    }
+
+    function resetInput() {
+      document.getElementById('inputValue').value = '';
+      document.getElementById('inputValue').focus();
+      convert();
+    }
+
+    // 초기 실행
+    convert();
+  </script>
+</body>
+</html>
