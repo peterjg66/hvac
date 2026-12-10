@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>길이 단위 변환기</title>
+  <title>단위 & 환율 변환기</title>
   <style>
     * {
       box-sizing: border-box;
@@ -32,20 +32,53 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     }
 
+    /* 상단 탭 메뉴 */
+    .tab-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      color: #94a3b8;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+      gap: 10px;
     }
 
     .title {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 800;
       color: #38bdf8;
     }
 
-    .reset-btn {
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .action-btn {
       background: #475569;
       color: #f8fafc;
       border: none;
@@ -57,15 +90,33 @@
       transition: background 0.2s;
     }
 
-    .reset-btn:hover {
+    .action-btn:hover {
       background: #64748b;
+    }
+
+    .rate-status {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+
+    .rate-status.error {
+      color: #fbbf24;
+      border-color: #78350f;
     }
 
     /* 입력 영역 */
     .input-section {
       display: flex;
       gap: 10px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     .input-section input {
@@ -157,6 +208,14 @@
       word-break: break-all;
     }
 
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
     .toast {
       position: fixed;
       bottom: 24px;
@@ -177,7 +236,6 @@
       opacity: 1;
     }
 
-    /* 모바일 세로 화면 대응 */
     @media (max-width: 600px) {
       .input-section {
         flex-direction: column;
@@ -191,33 +249,85 @@
 <body>
 
   <div class="container">
-    <div class="header">
-      <div class="title">📏 길이 단위 변환기</div>
-      <button class="reset-btn" onclick="resetInput()">초기화</button>
+    <!-- 상단 탭 -->
+    <div class="tab-group">
+      <button class="tab-btn active" id="tabLength" onclick="switchTab('length')">📏 길이 변환</button>
+      <button class="tab-btn" id="tabCurrency" onclick="switchTab('currency')">💱 환율 변환</button>
     </div>
 
-    <div class="input-section">
-      <input type="number" id="inputValue" value="1" step="any" placeholder="값 입력" oninput="convert()" />
-      <select id="fromUnit" onchange="convert()">
-        <option value="mm">밀리미터 (mm)</option>
-        <option value="cm">센티미터 (cm)</option>
-        <option value="m" selected>미터 (m)</option>
-        <option value="km">킬로미터 (km)</option>
-        <option value="in">인치 (in)</option>
-        <option value="ft">피트 (ft)</option>
-        <option value="yd">야드 (yd)</option>
-        <option value="mi">마일 (mi)</option>
-      </select>
+    <!-- 1. 길이 변환 패널 -->
+    <div id="lengthPanel" class="panel active">
+      <div class="header">
+        <div class="title">📏 길이 단위 변환기</div>
+        <button class="action-btn" onclick="resetLength()">초기화</button>
+      </div>
+
+      <div class="input-section">
+        <input type="number" id="lengthInput" value="1" step="any" placeholder="값 입력" oninput="convertLength()" />
+        <select id="lengthUnit" onchange="convertLength()">
+          <option value="mm">밀리미터 (mm)</option>
+          <option value="cm">센티미터 (cm)</option>
+          <option value="m" selected>미터 (m)</option>
+          <option value="km">킬로미터 (km)</option>
+          <option value="in">인치 (in)</option>
+          <option value="ft">피트 (ft)</option>
+          <option value="yd">야드 (yd)</option>
+          <option value="mi">마일 (mi)</option>
+        </select>
+      </div>
+
+      <div class="result-grid" id="lengthGrid"></div>
     </div>
 
-    <div class="result-grid" id="resultGrid"></div>
+    <!-- 2. 환율 변환 패널 -->
+    <div id="currencyPanel" class="panel">
+      <div class="header">
+        <div class="title">💱 실시간 환율 변환기</div>
+        <div class="header-actions">
+          <button class="action-btn" onclick="fetchRates(true)">🔄 갱신</button>
+          <button class="action-btn" onclick="resetCurrency()">초기화</button>
+        </div>
+      </div>
+
+      <div class="rate-status" id="rateStatus">
+        <span>환율 정보를 불러오는 중...</span>
+      </div>
+
+      <div class="input-section">
+        <input type="number" id="currencyInput" value="1" step="any" placeholder="금액 입력" oninput="convertCurrency()" />
+        <select id="currencyUnit" onchange="convertCurrency()">
+          <option value="KRW">🇰🇷 원 (KRW)</option>
+          <option value="USD" selected>🇺🇸 달러 (USD)</option>
+          <option value="JPY">🇯🇵 엔 (JPY)</option>
+          <option value="EUR">🇪🇺 유로 (EUR)</option>
+          <option value="CNY">🇨🇳 위안 (CNY)</option>
+          <option value="GBP">🇬🇧 파운드 (GBP)</option>
+          <option value="AUD">🇦🇺 호주달러 (AUD)</option>
+          <option value="VND">🇻🇳 동 (VND)</option>
+        </select>
+      </div>
+
+      <div class="result-grid" id="currencyGrid"></div>
+    </div>
   </div>
 
   <div class="toast" id="toast">복사되었습니다!</div>
 
   <script>
-    // 기준 단위: 미터(m)
-    const units = [
+    // ===== 탭 전환 =====
+    function switchTab(tab) {
+      document.getElementById('tabLength').classList.toggle('active', tab === 'length');
+      document.getElementById('tabCurrency').classList.toggle('active', tab === 'currency');
+      document.getElementById('lengthPanel').classList.toggle('active', tab === 'length');
+      document.getElementById('currencyPanel').classList.toggle('active', tab === 'currency');
+
+      if (tab === 'currency' && !ratesLoaded) {
+        fetchRates(false);
+      }
+    }
+
+    // ===== 1. 길이 변환 로직 =====
+    const lengthUnits = [
       { id: 'mm', name: '밀리미터 (mm)', toMeter: 0.001 },
       { id: 'cm', name: '센티미터 (cm)', toMeter: 0.01 },
       { id: 'm',  name: '미터 (m)',      toMeter: 1 },
@@ -228,9 +338,8 @@
       { id: 'mi', name: '마일 (mi)',     toMeter: 1609.344 }
     ];
 
-    function formatNumber(num) {
+    function formatLength(num) {
       if (num === 0) return '0';
-      // 부동소수점 오차 정리 (최대 소수점 6자리)
       const rounded = Number(num.toPrecision(10));
       if (Math.abs(rounded) >= 1e9 || (Math.abs(rounded) < 1e-6 && rounded !== 0)) {
         return rounded.toExponential(4);
@@ -238,18 +347,18 @@
       return rounded.toLocaleString('ko-KR', { maximumFractionDigits: 6 });
     }
 
-    function convert() {
-      const val = parseFloat(document.getElementById('inputValue').value);
-      const fromId = document.getElementById('fromUnit').value;
-      const grid = document.getElementById('resultGrid');
+    function convertLength() {
+      const val = parseFloat(document.getElementById('lengthInput').value);
+      const fromId = document.getElementById('lengthUnit').value;
+      const grid = document.getElementById('lengthGrid');
       grid.innerHTML = '';
 
-      const fromUnit = units.find(u => u.id === fromId);
+      const fromUnit = lengthUnits.find(u => u.id === fromId);
       const meters = isNaN(val) ? 0 : val * fromUnit.toMeter;
 
-      units.forEach(u => {
+      lengthUnits.forEach(u => {
         const converted = meters / u.toMeter;
-        const formatted = isNaN(val) ? '-' : formatNumber(converted);
+        const formatted = isNaN(val) ? '-' : formatLength(converted);
 
         const card = document.createElement('div');
         card.className = 'result-card' + (u.id === fromId ? ' active-unit' : '');
@@ -265,25 +374,117 @@
       });
     }
 
-    function copyValue(text, unitId) {
-      if (text === '-') return;
-      const cleanText = text.replace(/,/g, '');
-      navigator.clipboard.writeText(cleanText).then(() => {
-        const toast = document.getElementById('toast');
-        toast.textContent = `${cleanText} ${unitId} 복사됨`;
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 1500);
+    function resetLength() {
+      document.getElementById('lengthInput').value = '';
+      document.getElementById('lengthInput').focus();
+      convertLength();
+    }
+
+    // ===== 2. 환율 변환 로직 =====
+    const currencies = [
+      { id: 'KRW', name: '🇰🇷 원 (KRW)',     decimals: 0 },
+      { id: 'USD', name: '🇺🇸 달러 (USD)',    decimals: 2 },
+      { id: 'JPY', name: '🇯🇵 엔 (JPY)',      decimals: 0 },
+      { id: 'EUR', name: '🇪🇺 유로 (EUR)',    decimals: 2 },
+      { id: 'CNY', name: '🇨🇳 위안 (CNY)',    decimals: 2 },
+      { id: 'GBP', name: '🇬🇧 파운드 (GBP)',  decimals: 2 },
+      { id: 'AUD', name: '🇦🇺 호주달러 (AUD)', decimals: 2 },
+      { id: 'VND', name: '🇻🇳 동 (VND)',      decimals: 0 }
+    ];
+
+    // 오프라인/오류 시 사용할 기본 비상 환율 (USD 기준)
+    let exchangeRates = {
+      USD: 1, KRW: 1380, JPY: 152, EUR: 0.92, CNY: 7.25, GBP: 0.79, AUD: 1.53, VND: 25400
+    };
+    let ratesLoaded = false;
+
+    async function fetchRates(forceRefresh) {
+      const statusEl = document.getElementById('rateStatus');
+      statusEl.classList.remove('error');
+      statusEl.innerHTML = '<span>🔄 최신 환율 불러오는 중...</span>';
+
+      // 최근 1시간 이내 캐시가 있으면 재사용 (강제 갱신 아닐 때)
+      const cached = localStorage.getItem('fx_rates_cache');
+      if (!forceRefresh && cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (Date.now() - parsed.savedAt < 3600 * 1000) {
+            exchangeRates = parsed.rates;
+            ratesLoaded = true;
+            statusEl.innerHTML = `<span>✅ 기준: ${parsed.updatedText}</span><span>캐시 적용</span>`;
+            convertCurrency();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (!res.ok) throw new Error('API 응답 오류');
+        const data = await res.json();
+
+        if (data && data.rates) {
+          exchangeRates = data.rates;
+          ratesLoaded = true;
+
+          const now = new Date();
+          const updatedText = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+          localStorage.setItem('fx_rates_cache', JSON.stringify({
+            rates: exchangeRates,
+            updatedText,
+            savedAt: Date.now()
+          }));
+
+          statusEl.innerHTML = `<span>✅ 실시간 환율 적용 (${updatedText})</span><span>1 USD ≈ ${Math.round(exchangeRates.KRW).toLocaleString()}원</span>`;
+          convertCurrency();
+        }
+      } catch (err) {
+        statusEl.classList.add('error');
+        statusEl.innerHTML = '<span>⚠️ 오프라인/연결 실패 — 임시 기준 환율로 표시됩니다.</span>';
+        convertCurrency();
+      }
+    }
+
+    function convertCurrency() {
+      const val = parseFloat(document.getElementById('currencyInput').value);
+      const fromId = document.getElementById('currencyUnit').value;
+      const grid = document.getElementById('currencyGrid');
+      grid.innerHTML = '';
+
+      const fromRate = exchangeRates[fromId] || 1;
+      const inUsd = isNaN(val) ? 0 : val / fromRate;
+
+      currencies.forEach(c => {
+        const rate = exchangeRates[c.id] || 1;
+        const converted = inUsd * rate;
+        const formatted = isNaN(val)
+          ? '-'
+          : converted.toLocaleString('ko-KR', {
+              minimumFractionDigits: 0,
+              maximumFractionDigits: c.decimals
+            });
+
+        const card = document.createElement('div');
+        card.className = 'result-card' + (c.id === fromId ? ' active-unit' : '');
+        card.onclick = () => copyValue(formatted, c.id);
+        card.innerHTML = `
+          <div class="unit-label">
+            <span>${c.name}</span>
+            <span class="copy-hint">클릭 복사</span>
+          </div>
+          <div class="unit-value">${formatted}</div>
+        `;
+        grid.appendChild(card);
       });
     }
 
-    function resetInput() {
-      document.getElementById('inputValue').value = '';
-      document.getElementById('inputValue').focus();
-      convert();
+    function resetCurrency() {
+      document.getElementById('currencyInput').value = '';
+      document.getElementById('currencyInput').focus();
+      convertCurrency();
     }
 
-    // 초기 실행
-    convert();
-  </script>
-</body>
-</html>
+    // ===== 공통 복사 기능 =====
+    function copyValue(text, unitId) {
+      if (text === '-') return;
