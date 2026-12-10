@@ -488,3 +488,17 @@
     // ===== 공통 복사 기능 =====
     function copyValue(text, unitId) {
       if (text === '-') return;
+      const cleanText = text.replace(/,/g, '');
+      navigator.clipboard.writeText(cleanText).then(() => {
+        const toast = document.getElementById('toast');
+        toast.textContent = `${cleanText} ${unitId} 복사됨`;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1500);
+      });
+    }
+
+    // 초기 실행
+    convertLength();
+  </script>
+</body>
+</html>
