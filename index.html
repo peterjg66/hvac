@@ -2,29 +2,39 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Peter's Engineering Toolkit</title>
     <style>
-        /* 기본 여백 초기화 및 부드러운 글꼴 설정 */
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
-        body, html {
+
+        html, body {
+            width: 100%;
             height: 100%;
             font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #000;
             overflow: hidden;
         }
 
-        /* [기본 설정] 스마트폰 세로 화면: 위/아래 6등분 세로 배치 */
+        /* 실제 보이는 화면 크기에 정확히 고정 */
         .container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             display: grid;
-            grid-template-columns: 1fr;
-            grid-template-rows: repeat(6, 1fr);
-            height: 100vh;
-            width: 100vw;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: repeat(3, minmax(0, 1fr));
+        }
+
+        /* 가로모드: 3열 x 2행 */
+        .container.landscape {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-rows: repeat(2, minmax(0, 1fr));
         }
 
         /* 공통 카드(버튼) 디자인 */
@@ -35,120 +45,135 @@
             align-items: center;
             text-decoration: none;
             color: white;
-            transition: all 0.3s ease;
-            padding: 12px 16px;
+            transition: filter 0.2s ease, transform 0.2s ease;
+            padding: clamp(8px, 2vmin, 24px);
             text-align: center;
             position: relative;
+            min-width: 0;
+            min-height: 0;
+            overflow: hidden;
+            word-break: keep-all;
         }
 
-        /* 1. 좌측 상단 HVAC 구역: 블루 계열 */
+        /* 1. HVAC 구역: 블루 계열 */
         .hvac {
             background: linear-gradient(135deg, #1e3c72, #2a5298);
         }
 
-        /* 2. 우측 상단 ELEC 구역: 그린 계열 */
+        /* 2. ELEC 구역: 그린 계열 */
         .elec {
             background: linear-gradient(135deg, #0f9d58, #004d40);
         }
 
-        /* 3. 좌측 중단 CLOCK 구역: 다크 퍼플 & 인디고 계열 */
+        /* 3. CLOCK 구역: 다크 퍼플 & 인디고 계열 */
         .clock {
             background: linear-gradient(135deg, #311b92, #1a237e);
         }
 
-        /* 4. 우측 중단 CAM 구역: 다크 크림슨 & 오렌지 레드 계열 */
+        /* 4. CAM 구역: 다크 크림슨 & 오렌지 레드 계열 */
         .cam {
             background: linear-gradient(135deg, #b71c1c, #e65100);
         }
 
-        /* 5. 좌측 하단 LENGTH 구역: 딥 앰버 & 골드 계열 */
+        /* 5. LENGTH 구역: 딥 앰버 & 골드 계열 */
         .length {
             background: linear-gradient(135deg, #d97706, #92400e);
         }
 
-        /* 6. 우측 하단 BMI 구역: 딥 로즈 & 마젠타 계열 */
+        /* 6. BMI 구역: 딥 로즈 & 마젠타 계열 */
         .bmi {
             background: linear-gradient(135deg, #c2185b, #880e4f);
         }
 
-        /* 마우스를 올렸을 때 밝아지고 살짝 확대되는 효과 */
-        .card:hover {
-            filter: brightness(1.2);
+        .card:hover,
+        .card:active {
+            filter: brightness(1.18);
             transform: scale(1.01);
             z-index: 10;
         }
 
         .card h1 {
-            font-size: 1.8rem;
-            margin-bottom: 4px;
-            letter-spacing: 2px;
+            font-size: clamp(1.15rem, 5vmin, 3rem);
+            margin-bottom: clamp(4px, 1vmin, 10px);
+            letter-spacing: 1.5px;
             text-shadow: 2px 2px 5px rgba(0,0,0,0.4);
+            line-height: 1.1;
         }
 
         .card p {
-            font-size: 0.9rem;
-            opacity: 0.85;
+            font-size: clamp(0.72rem, 2.1vmin, 1.15rem);
+            line-height: 1.3;
+            opacity: 0.88;
             font-weight: bold;
-        }
-
-        /* [화면 반응형 설정] PC나 태블릿(768px 이상): 2x3 균등 바둑판 배치 */
-        @media (min-width: 768px) {
-            .container {
-                grid-template-columns: 1fr 1fr;      /* 좌/우 2열 */
-                grid-template-rows: repeat(3, 1fr);  /* 상/중/하 3행 균등 분할 */
-            }
-            .card {
-                padding: 20px;
-            }
-            .card h1 {
-                font-size: 3rem;
-                margin-bottom: 10px;
-            }
-            .card p {
-                font-size: 1.2rem;
-            }
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <!-- 1. 상단 좌측: HVAC 링크 영역 -->
+    <div class="container" id="mainContainer">
+        <!-- 1. HVAC -->
         <a href="hvac_toolkit(total).html" class="card hvac">
             <h1>HVAC</h1>
             <p>공조 계산 및 툴킷 통합본</p>
         </a>
 
-        <!-- 2. 상단 우측: ELEC 링크 영역 -->
+        <!-- 2. ELEC -->
         <a href="elec_ref.html" class="card elec">
             <h1>ELEC</h1>
             <p>전기 집계 및 레퍼런스 모듈</p>
         </a>
 
-        <!-- 3. 중단 좌측: CLOCK 링크 영역 -->
+        <!-- 3. CLOCK -->
         <a href="clock.html" class="card clock">
             <h1>CLOCK</h1>
             <p>스마트 시계 & 워크 타이머</p>
         </a>
 
-        <!-- 4. 중단 우측: CAM 링크 영역 -->
+        <!-- 4. CAM -->
         <a href="CAM.html" class="card cam">
             <h1>CAM</h1>
             <p>카메라 및 영상 모니터링 모듈</p>
         </a>
 
-        <!-- 5. 하단 좌측: LENGTH 링크 영역 -->
+        <!-- 5. LENGTH -->
         <a href="length_converter.html" class="card length">
             <h1>LENGTH</h1>
             <p>길이 단위 변환기 (mm · cm · m · in · ft)</p>
         </a>
 
-        <!-- 6. 하단 우측: BMI 링크 영역 -->
+        <!-- 6. BMI -->
         <a href="BMI계산기.html" class="card bmi">
             <h1>BMI</h1>
             <p>체질량지수(BMI) 계산기</p>
         </a>
     </div>
+
+    <script>
+        function fitToScreen() {
+            const container = document.getElementById('mainContainer');
+            const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+            const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+
+            // 주소창·하단바를 제외한 실제 보이는 크기로 정확히 맞춤
+            container.style.width = vw + 'px';
+            container.style.height = vh + 'px';
+
+            // 가로가 더 넓으면 3x2, 세로가 더 길면 2x3 배치
+            if (vw > vh) {
+                container.classList.add('landscape');
+            } else {
+                container.classList.remove('landscape');
+            }
+        }
+
+        window.addEventListener('resize', fitToScreen);
+        window.addEventListener('orientationchange', () => setTimeout(fitToScreen, 100));
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', fitToScreen);
+        }
+
+        fitToScreen();
+    </script>
 
 </body>
 </html>
