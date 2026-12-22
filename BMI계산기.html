@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>구간별 목표 체중 계산기</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            text-align: center;
+            background-color: #f4f7f6;
+            padding: 40px 20px;
+        }
+        .calculator-container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        input[type="number"] {
+            width: 70%;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            font-size: 16px;
+            text-align: center;
+        }
+        input[type="number"]:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        #resultArea {
+            margin-top: 30px;
+            display: none;
+        }
+        .result-title {
+            font-size: 16px;
+            color: #2c3e50;
+            font-weight: bold;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        .highlight-text {
+            color: #e74c3c;
+            font-size: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+            font-size: 15px;
+        }
+        th {
+            background-color: #ecf0f1;
+            color: #34495e;
+            font-weight: bold;
+        }
+        
+        /* === 파스텔 톤 색상 스타일 === */
+        .under-row { background-color: #ffeaf0; color: #d16b86; }
+        .normal-row { background-color: #e8f8f5; color: #1abc9c; }
+        .danger-row { background-color: #ffdddd; color: #e74c3c; }
+
+        /* === 깜빡임(Blink) 애니메이션 효과 === */
+        @keyframes blinker {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; background-color: #f1c40f; color: #000; font-weight: bold;}
+            100% { opacity: 1; }
+        }
+        .blink-effect {
+            animation: blinker 1.2s linear infinite;
+            border: 2px solid #f39c12;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-container">
+        <h2>📊 맞춤형 목표 체중 계산기</h2>
+        <p>키와 현재 체중을 입력하시면<br>현재 상태가 표에서 깜빡이며 표시됩니다.</p>
+        
+        <div class="input-group">
+            <input type="number" id="heightInput" placeholder="키 입력 (예: 175)" step="0.1">
+        </div>
+        <div class="input-group">
+            <input type="number" id="weightInput" placeholder="현재 체중 입력 (예: 75)" step="0.1">
+        </div>
+        
+        <button onclick="calculateBMI()">계산하기</button>
+
+        <div id="resultArea"></div>
+    </div>
+
+    <script>
+        // === 엔터키 이벤트 리스너 (키, 체중 입력칸 모두 적용) ===
+        function handleEnter(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                calculateBMI();
+            }
+        }
+        document.getElementById("heightInput").addEventListener("keypress", handleEnter);
+        document.getElementById("weightInput").addEventListener("keypress", handleEnter);
+
+        function calculateBMI() {
+            var heightCm = document.getElementById("heightInput").value;
+            var weightKg = document.getElementById("weightInput").value;
+            var resultArea = document.getElementById("resultArea");
+
+            if (heightCm === "" || heightCm <= 0 || weightKg === "" || weightKg <= 0) {
+                alert("키와 현재 체중을 모두 정확히 숫자로 입력해 주세요.");
+                return;
+            }
+
+            var hM = heightCm / 100;
+            var h2 = hM * hM;
+            var currentBmi = (weightKg / h2).toFixed(1);
+
+            // 각 구간별 체중 계산
+            var underWeight = (18.4 * h2).toFixed(1);
+            var normalMin = (18.5 * h2).toFixed(1);
+            var normalMax = (22.9 * h2).toFixed(1);
+            var overMin = (23.0 * h2).toFixed(1);
+            var overMax = (24.9 * h2).toFixed(1);
+            var ob1Min = (25.0 * h2).toFixed(1);
+            var ob1Max = (29.9 * h2).toFixed(1);
+            var ob2Min = (30.0 * h2).toFixed(1);
+            var ob2Max = (34.9 * h2).toFixed(1);
+            var ob3Min = (35.0 * h2).toFixed(1);
+
+            // 현재 BMI에 따라 깜빡일 행(class) 지정
+            var b1 = "", b2 = "", b3 = "", b4 = "", b5 = "", b6 = "";
+            var statusText = "";
+
+            if (currentBmi < 18.5) { b1 = " blink-effect"; statusText = "저체중"; }
+            else if (currentBmi <= 22.9) { b2 = " blink-effect"; statusText = "정상 범위"; }
+            else if (currentBmi <= 24.9) { b3 = " blink-effect"; statusText = "비만 전단계(과체중)"; }
+            else if (currentBmi <= 29.9) { b4 = " blink-effect"; statusText = "1단계 비만"; }
+            else if (currentBmi <= 34.9) { b5 = " blink-effect"; statusText = "2단계 비만"; }
+            else { b6 = " blink-effect"; statusText = "3단계 비만"; }
+
+            // 표 HTML 생성
+            var tableHTML = 
+                "<div class='result-title'>키: " + heightCm + " cm / 체중: " + weightKg + " kg<br>" +
+                "현재 BMI는 <span class='highlight-text'>" + currentBmi + "</span> (" + statusText + ") 입니다.</div>" +
+                "<table>" +
+                    "<tr><th>분류</th><th>BMI 기준</th><th>체중 범위 (kg)</th></tr>" +
+                    "<tr class='under-row" + b1 + "'><td>저체중</td><td>~ 18.4</td><td>" + underWeight + " 미만</td></tr>" +
+                    "<tr class='normal-row" + b2 + "'><td>정상 범위</td><td>18.5 ~ 22.9</td><td>" + normalMin + " ~ " + normalMax + "</td></tr>" +
+                    "<tr class='" + b3 + "'><td>비만 전단계<br>(과체중)</td><td>23.0 ~ 24.9</td><td>" + overMin + " ~ " + overMax + "</td></tr>" +
+                    "<tr class='" + b4 + "'><td>1단계 비만</td><td>25.0 ~ 29.9</td><td>" + ob1Min + " ~ " + ob1Max + "</td></tr>" +
+                    "<tr class='danger-row" + b5 + "'><td>2단계 비만<br>(고도비만)</td><td>30.0 ~ 34.9</td><td>" + ob2Min + " ~ " + ob2Max + "</td></tr>" +
+                    "<tr class='danger-row" + b6 + "'><td>3단계 비만<br>(초고도비만)</td><td>35.0 이상</td><td>" + ob3Min + " 이상</td></tr>" +
+                "</table>";
+            
+            resultArea.innerHTML = tableHTML;
+            resultArea.style.display = "block";
+        }
+    </script>
+
+</body>
+</html>
